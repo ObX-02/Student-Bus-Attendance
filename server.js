@@ -1,4 +1,4 @@
-
+"use strict";
 
 const express = require("express");
 const multer = require("multer");
@@ -13,12 +13,15 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || "0.0.0.0";
 
+const isVercel = Boolean(process.env.VERCEL);
+const BASE_STORAGE_DIR = isVercel ? "/tmp" : __dirname;
+
 // ==================================
 // FOLDERS AND FILES
 // ==================================
 
-const DATA_DIR = path.join(__dirname, "data");
-const UPLOAD_DIR = path.join(__dirname, "uploads");
+const DATA_DIR = path.join(BASE_STORAGE_DIR, "data");
+const UPLOAD_DIR = path.join(BASE_STORAGE_DIR, "uploads");
 const ROUTE_EXCEL_DIR = path.join(DATA_DIR, "routes_excel");
 
 for (const folder of [DATA_DIR, UPLOAD_DIR, ROUTE_EXCEL_DIR]) {
@@ -1484,22 +1487,24 @@ app.use((err, req, res, next) => {
     });
 });
 
-const server = app.listen(PORT, HOST, () => {
-    console.log("----------------------------------");
-    console.log("Student Bus Attendance System");
-    console.log(`Server running on http://${HOST}:${PORT}`);
-    console.log(`Master Excel: ${path.relative(__dirname, excelFile)}`);
-    console.log(`Per-Route Excels: ${path.relative(__dirname, ROUTE_EXCEL_DIR)}/`);
-    console.log("----------------------------------");
-});
+if (!isVercel) {
+    const server = app.listen(PORT, HOST, () => {
+        console.log("----------------------------------");
+        console.log("Student Bus Attendance System");
+        console.log(`Server running on http://${HOST}:${PORT}`);
+        console.log(`Master Excel: ${path.relative(__dirname, excelFile)}`);
+        console.log(`Per-Route Excels: ${path.relative(__dirname, ROUTE_EXCEL_DIR)}/`);
+        console.log("----------------------------------");
+    });
 
-server.on("error", err => {
-    if (err.code === "EADDRINUSE") {
-        console.error(`Port ${PORT} is already in use. Stop the other Node process or run with PORT=3001 node server.js`);
-    } else {
-        console.error("HTTP Server error:", err);
-    }
-});
+    server.on("error", err => {
+        if (err.code === "EADDRINUSE") {
+            console.error(`Port ${PORT} is already in use. Stop the other Node process or run with PORT=3001 node server.js`);
+        } else {
+            console.error("HTTP Server error:", err);
+        }
+    });
+}
 
 process.on("uncaughtException", err => {
     console.error("Uncaught Exception:", err);
@@ -1508,3 +1513,5 @@ process.on("uncaughtException", err => {
 process.on("unhandledRejection", reason => {
     console.error("Unhandled Rejection:", reason);
 });
+
+module.exports = app;
