@@ -162,6 +162,7 @@ function setLanguage(language) {
     renderStudents();
     renderVouchers();
     renderAttendance();
+    renderQuickAttendanceStudents();
     updatePageHeader();
 }
 
@@ -211,12 +212,16 @@ function showPage(pageName) {
     if (pageName === "routes") loadRoutes();
     if (pageName === "voucher") loadVouchers();
     if (pageName === "attendance") {
+        loadRoutes();
         loadStudents();
         loadVouchers();
         loadAttendance();
     }
     if (pageName === "settings") loadSettings();
-    if (pageName === "scanner" || pageName === "attendance") updateSelectedRouteDisplay();
+    if (pageName === "scanner" || pageName === "attendance") {
+        populateRouteDropdowns();
+        updateSelectedRouteDisplay();
+    }
 }
 
 // ==========================================
@@ -300,6 +305,7 @@ function handleRouteSelectionChange(newRouteId) {
     }
 
     updateSelectedRouteDisplay();
+    renderQuickAttendanceStudents();
 }
 
 function updateSelectedRouteDisplay() {
@@ -337,6 +343,7 @@ async function loadRoutes() {
         populateRouteDropdowns();
         renderRoutes();
         renderStudents();
+        renderQuickAttendanceStudents();
         updateSelectedRouteDisplay();
     } catch (error) {
         console.error("Load routes error:", error);
@@ -769,6 +776,18 @@ async function scanStudentCard(file, source = "upload") {
 // FEE VOUCHER SCANNER & LIST
 // ==========================================
 
+function clearVoucherImage() {
+    const input = document.getElementById("voucherImageInput");
+    const preview = document.getElementById("voucherPreviewImage");
+    const btn = document.getElementById("scanVoucherButton");
+    if (input) input.value = "";
+    if (preview) {
+        preview.src = "";
+        preview.hidden = true;
+    }
+    if (btn) btn.disabled = true;
+}
+
 async function loadVouchers() {
     try {
         const response = await apiRequest(`${API_BASE}/vouchers`);
@@ -915,75 +934,73 @@ function renderAttendance() {
     if (!tbody) return;
 
     if (todayAttendanceList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7">${escapeHTML(getText("No attendance marked today yet.", "آج ابھی تک کوئی حاضری نہیں لگی۔"))}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7">${escapeHTML(getText("No attendance marked today yet.", "آج ابھی تک کوئی حاضری درج نہیں ہوئی۔"))}</td></tr>`;
         return;
     }
 
     tbody.innerHTML = todayAttendanceList.map((rec, idx) => `
         <tr>
             <td>${idx + 1}</td>
-            <td>${escapeHTML(rec.time || "-")}</td>
             <td><strong>${escapeHTML(rec.studentName)}</strong></td>
             <td>${escapeHTML(rec.registrationNumber)}</td>
-            <td>${escapeHTML(rec.semester || "-")}</td>
             <td>${escapeHTML(rec.routeName || "-")}</td>
-            <td><span class="route-status">${escapeHTML(rec.status || "Present")}</span></td>
+            <td>${escapeHTML(rec.time || "-")}</td>
+            <td><span style="background:#e4f7ef; color:#21966b; padding:4px 10px; border-radius:12px; font-weight:bold; font-size:11px;">${escapeHTML(rec.status || "Present")}</span></td>
+            <td>${escapeHTML(rec.date || "-")}</td>
         </tr>
     `).join("");
 }
 
 function renderQuickAttendanceStudents() {
-    const tbody = document.getElementById("quickAttendanceStudentsBody");
+    const tbody = document.getElementById("quickAttendanceTableBody");
     if (!tbody) return;
 
-    if (students.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7">${escapeHTML(getText("No registered students yet. Scan student ID cards first.", "ابھی تک کوئی طالب علم رجسٹرڈ نہیں۔"))}</td></tr>`;
+    const filteredStudents = selectedRouteId
+        ? students.filter(s => String(s.routeId) === String(selectedRouteId))
+        : students;
+
+    if (filteredStudents.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5">${escapeHTML(getText("No students available for quick attendance.", "فوری حاضری کے لیے کوئی طالب علم موجود نہیں۔"))}</td></tr>`;
         return;
     }
 
-    tbody.innerHTML = students.map((s, idx) => {
-        const isPresent = todayAttendanceList.some(
-            a => String(a.registrationNumber).toUpperCase() === String(s.registrationNumber).toUpperCase()
+    tbody.innerHTML = filteredStudents.map((s, idx) => {
+        const alreadyMarked = todayAttendanceList.some(
+            a => String(a.registrationNumber || "").toUpperCase() ===
+                 String(s.registrationNumber || "").toUpperCase()
         );
-        const voucher = vouchers.find(
-            v => String(v.registrationNumber).toUpperCase() === String(s.registrationNumber).toUpperCase()
-        );
-        const feeVerified = voucher && voucher.status === "Verified";
 
         return `
             <tr>
                 <td>${idx + 1}</td>
                 <td><strong>${escapeHTML(s.studentName)}</strong></td>
                 <td>${escapeHTML(s.registrationNumber)}</td>
-                <td>${escapeHTML(s.semester || "-")}</td>
                 <td>${escapeHTML(s.routeName || "-")}</td>
                 <td>
-                    <span style="${feeVerified ? "color:#21966b; font-weight:bold;" : "color:#c86d2d;"}">
-                        ${feeVerified ? "✅ Paid" : "⏳ Pending"}
-                    </span>
-                </td>
-                <td>
-                    ${
-                        isPresent
-                            ? `<span class="route-status">✓ Present</span>`
-                            : `<button type="button" class="action-button" style="padding:7px 13px; font-size:12px;"
-                                       onclick="markStudentPresent(${Number(s.id)})">
-                                   ${escapeHTML(getText("Mark Present", "حاضر لگائیں"))}
-                               </button>`
-                    }
+                    <button type="button"
+                            class="edit-route-button"
+                            ${alreadyMarked ? "disabled" : ""}
+                            onclick="markStudentAttendance(${Number(s.id)})">
+                        ${alreadyMarked
+                            ? escapeHTML(getText("Present ✓", "حاضر ✓"))
+                            : escapeHTML(getText("Mark Present", "حاضری لگائیں"))}
+                    </button>
                 </td>
             </tr>
         `;
     }).join("");
 }
 
-async function markStudentPresent(studentId) {
+async function markStudentAttendance(studentId) {
     const msgEl = document.getElementById("attendanceMessage");
     try {
         const res = await apiRequest(`${API_BASE}/attendance/mark`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ studentId, routeId: selectedRouteId })
+            body: JSON.stringify({
+                studentId,
+                routeId: selectedRouteId || undefined
+            })
         });
         if (msgEl) {
             msgEl.style.color = "#16834a";
@@ -998,26 +1015,12 @@ async function markStudentPresent(studentId) {
     }
 }
 
-async function scanAttendanceFile(file, source = "upload") {
-    const msgEl = document.getElementById("attendanceMessage");
-    const btn = document.getElementById("scanAttendanceButton");
-
+async function scanAttendanceCard(file, source = "upload") {
     if (!file || isScanning) return;
-
-    if (!selectedRouteId) {
-        const msg = getText("Please select a bus route from Dashboard or Scanner first!", "پہلے ڈیش بورڈ یا اسکینر سے بس روٹ منتخب کریں!");
-        if (msgEl) {
-            msgEl.style.color = "#c0392b";
-            msgEl.textContent = msg;
-        }
-        if (source === "camera") setCameraMessage("attendance", msg, true);
-        return;
-    }
-
+    const msgEl = document.getElementById("attendanceMessage");
     isScanning = true;
-    if (btn) btn.disabled = true;
 
-    const busyMsg = getText("⏳ Scanning card for attendance...", "⏳ حاضری کے لیے کارڈ اسکین ہو رہا ہے...");
+    const busyMsg = getText("⏳ Scanning ID card for attendance...", "⏳ حاضری کے لیے شناختی کارڈ اسکین ہو رہا ہے...");
     if (msgEl) {
         msgEl.style.color = "#5356a6";
         msgEl.textContent = busyMsg;
@@ -1026,23 +1029,19 @@ async function scanAttendanceFile(file, source = "upload") {
 
     const formData = new FormData();
     formData.append("image", file);
-    formData.append("routeId", selectedRouteId);
+    if (selectedRouteId) formData.append("routeId", selectedRouteId);
 
     try {
         const response = await fetch(`${API_BASE}/attendance/scan`, { method: "POST", body: formData });
         const result = await response.json();
-
         if (!response.ok || !result.success) {
-            throw new Error(result.message || "Attendance scan failed.");
+            throw new Error(result.message || "Could not mark attendance from card.");
         }
-
         if (msgEl) {
             msgEl.style.color = "#16834a";
             msgEl.textContent = result.message;
         }
         if (source === "camera") setCameraMessage("attendance", result.message, false);
-
-        if (source === "upload") clearAttendanceCardImage();
         await loadStudents();
         await loadAttendance();
     } catch (error) {
@@ -1053,358 +1052,14 @@ async function scanAttendanceFile(file, source = "upload") {
         if (source === "camera") setCameraMessage("attendance", error.message, true);
     } finally {
         isScanning = false;
-        if (btn) {
-            const input = document.getElementById("attendanceCardInput");
-            btn.disabled = !input?.files?.length;
-        }
     }
 }
 
 // ==========================================
-// SETTINGS MODULE
+// EXCEL & ZIP DOWNLOADS
 // ==========================================
 
-async function loadSettings() {
-    try {
-        const res = await apiRequest(`${API_BASE}/settings`);
-        const s = res.settings || {};
-        const instInput = document.getElementById("settingInstituteName");
-        const confInput = document.getElementById("settingMinConfidence");
-        const reqCheck = document.getElementById("settingRequireVoucher");
-        const sideTitle = document.getElementById("sidebarInstituteName");
-
-        if (instInput) instInput.value = s.instituteName || "Student Bus";
-        if (confInput) confInput.value = s.minOcrConfidence || 30;
-        if (reqCheck) reqCheck.checked = Boolean(s.requirePaidVoucherForAttendance);
-        if (sideTitle && s.instituteName) sideTitle.textContent = s.instituteName;
-    } catch (error) {
-        console.error("Settings load error:", error);
-    }
-}
-
-async function saveSettings(event) {
-    event.preventDefault();
-    const msgEl = document.getElementById("settingsMessage");
-
-    const payload = {
-        instituteName: document.getElementById("settingInstituteName")?.value.trim(),
-        minOcrConfidence: Number(document.getElementById("settingMinConfidence")?.value),
-        requirePaidVoucherForAttendance: Boolean(document.getElementById("settingRequireVoucher")?.checked)
-    };
-
-    try {
-        const res = await apiRequest(`${API_BASE}/settings`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-        });
-        if (msgEl) {
-            msgEl.style.color = "#16834a";
-            msgEl.textContent = res.message;
-        }
-        await loadSettings();
-    } catch (error) {
-        if (msgEl) {
-            msgEl.style.color = "#c0392b";
-            msgEl.textContent = error.message;
-        }
-    }
-}
-
-// ==========================================
-// IMAGE PREVIEWS (SCANNER, VOUCHER, ATTENDANCE)
-// ==========================================
-
-function setupImagePreview(inputId, previewId, containerId, buttonId, messageSetter, readyText) {
-    const input = document.getElementById(inputId);
-    const preview = document.getElementById(previewId);
-    const container = document.getElementById(containerId);
-    const button = document.getElementById(buttonId);
-    const file = input?.files?.[0];
-
-    if (!file) {
-        if (container) container.hidden = true;
-        if (button) button.disabled = true;
-        return;
-    }
-
-    if (preview) {
-        if (preview.src && preview.src.startsWith("blob:")) URL.revokeObjectURL(preview.src);
-        preview.src = URL.createObjectURL(file);
-    }
-    if (container) container.hidden = false;
-    if (button) button.disabled = false;
-    if (messageSetter) messageSetter(readyText, false);
-}
-
-function handleStudentImageSelection() {
-    setupImagePreview(
-        "studentCardImage",
-        "studentCardPreview",
-        "studentCardPreviewContainer",
-        "scanStudentCardButton",
-        showScanMessage,
-        getText("Image selected. Click Scan & Auto-Save Image.", "تصویر منتخب ہوگئی۔ اب اسکین بٹن دبائیں۔")
-    );
-}
-
-function clearStudentImage() {
-    const fileInput = document.getElementById("studentCardImage");
-    const preview = document.getElementById("studentCardPreview");
-    const previewContainer = document.getElementById("studentCardPreviewContainer");
-    const scanButton = document.getElementById("scanStudentCardButton");
-    const resultBox = document.getElementById("studentScanResult");
-    const missingAlert = document.getElementById("scanMissingAlert");
-
-    if (fileInput) fileInput.value = "";
-    if (preview) {
-        if (preview.src.startsWith("blob:")) URL.revokeObjectURL(preview.src);
-        preview.removeAttribute("src");
-    }
-    if (previewContainer) previewContainer.hidden = true;
-    if (scanButton) scanButton.disabled = true;
-    if (resultBox) resultBox.hidden = true;
-    if (missingAlert) {
-        missingAlert.hidden = true;
-        missingAlert.textContent = "";
-    }
-    showScanMessage("");
-}
-
-function handleVoucherImageSelection() {
-    setupImagePreview(
-        "voucherImageInput",
-        "voucherPreview",
-        "voucherPreviewContainer",
-        "scanVoucherButton",
-        (txt, err) => {
-            const el = document.getElementById("voucherMessage");
-            if (el) {
-                el.textContent = txt;
-                el.style.color = err ? "#c0392b" : "#16834a";
-            }
-        },
-        getText("Voucher image selected. Ready to verify.", "واؤچر کی تصویر منتخب ہوگئی۔")
-    );
-}
-
-function clearVoucherImage() {
-    const fileInput = document.getElementById("voucherImageInput");
-    const preview = document.getElementById("voucherPreview");
-    const container = document.getElementById("voucherPreviewContainer");
-    const button = document.getElementById("scanVoucherButton");
-
-    if (fileInput) fileInput.value = "";
-    if (preview) {
-        if (preview.src.startsWith("blob:")) URL.revokeObjectURL(preview.src);
-        preview.removeAttribute("src");
-    }
-    if (container) container.hidden = true;
-    if (button) button.disabled = true;
-}
-
-function handleAttendanceCardSelection() {
-    setupImagePreview(
-        "attendanceCardInput",
-        "attendancePreview",
-        "attendancePreviewContainer",
-        "scanAttendanceButton",
-        (txt, err) => {
-            const el = document.getElementById("attendanceMessage");
-            if (el) {
-                el.textContent = txt;
-                el.style.color = err ? "#c0392b" : "#16834a";
-            }
-        },
-        getText("Card image selected. Ready to mark attendance.", "کارڈ کی تصویر منتخب ہوگئی۔")
-    );
-}
-
-function clearAttendanceCardImage() {
-    const fileInput = document.getElementById("attendanceCardInput");
-    const preview = document.getElementById("attendancePreview");
-    const container = document.getElementById("attendancePreviewContainer");
-    const button = document.getElementById("scanAttendanceButton");
-
-    if (fileInput) fileInput.value = "";
-    if (preview) {
-        if (preview.src.startsWith("blob:")) URL.revokeObjectURL(preview.src);
-        preview.removeAttribute("src");
-    }
-    if (container) container.hidden = true;
-    if (button) button.disabled = true;
-}
-
-// ==========================================
-// SHARED LIVE CAMERA (SCANNER, VOUCHER, ATTENDANCE)
-// ==========================================
-
-const cameraConfig = {
-    scanner: {
-        containerId: "cameraPreviewContainer",
-        videoId: "studentCardVideo",
-        canvasId: "studentCardCanvas",
-        startBtnId: "startCameraButton",
-        captureBtnId: "captureCardButton",
-        stopBtnId: "stopCameraButton",
-        msgId: "cameraMessage",
-        requiresRoute: true,
-        onCapture: async file => scanStudentCard(file, "camera")
-    },
-    voucher: {
-        containerId: "voucherCameraContainer",
-        videoId: "voucherVideo",
-        canvasId: "voucherCanvas",
-        startBtnId: "startVoucherCameraButton",
-        captureBtnId: "captureVoucherButton",
-        stopBtnId: "stopVoucherCameraButton",
-        msgId: "voucherCameraMessage",
-        requiresRoute: false,
-        onCapture: async file => scanVoucherFile(file, "camera")
-    },
-    attendance: {
-        containerId: "attendanceCameraContainer",
-        videoId: "attendanceVideo",
-        canvasId: "attendanceCanvas",
-        startBtnId: "startAttendanceCameraButton",
-        captureBtnId: "captureAttendanceButton",
-        stopBtnId: "stopAttendanceCameraButton",
-        msgId: "attendanceCameraMessage",
-        requiresRoute: true,
-        onCapture: async file => scanAttendanceFile(file, "camera")
-    }
-};
-
-function setCameraMessage(mode, message, isError = false) {
-    const cfg = cameraConfig[mode];
-    if (!cfg) return;
-    const el = document.getElementById(cfg.msgId);
-    if (!el) return;
-    el.textContent = message;
-    el.style.color = isError ? "#c0392b" : "#16834a";
-}
-
-function showCameraMessage(message, isError = false) {
-    setCameraMessage("scanner", message, isError);
-}
-
-async function startCameraForMode(mode) {
-    const cfg = cameraConfig[mode];
-    if (!cfg) return;
-
-    if (cfg.requiresRoute && !selectedRouteId) {
-        setCameraMessage(
-            mode,
-            getText("Please select a bus route first!", "براہ کرم پہلے بس روٹ منتخب کریں!"),
-            true
-        );
-        return;
-    }
-
-    if (!navigator.mediaDevices?.getUserMedia) {
-        setCameraMessage(
-            mode,
-            getText("Camera is not supported by this browser.", "اس براؤزر میں کیمرہ دستیاب نہیں۔"),
-            true
-        );
-        return;
-    }
-
-    stopCamera();
-
-    try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "environment" },
-            audio: false
-        });
-        activeCameraMode = mode;
-
-        const video = document.getElementById(cfg.videoId);
-        const container = document.getElementById(cfg.containerId);
-
-        video.srcObject = cameraStream;
-        if (container) container.hidden = false;
-
-        document.getElementById(cfg.startBtnId).hidden = true;
-        document.getElementById(cfg.captureBtnId).hidden = false;
-        document.getElementById(cfg.stopBtnId).hidden = false;
-
-        setCameraMessage(
-            mode,
-            getText("Camera ready. Hold document clearly and tap Capture.", "کیمرہ تیار ہے۔ واضح تصویر لیں۔"),
-            false
-        );
-    } catch {
-        setCameraMessage(
-            mode,
-            getText("Unable to open camera. Please allow camera permission.", "کیمرہ نہیں کھل سکا۔ اجازت دیں۔"),
-            true
-        );
-    }
-}
-
-function stopCamera() {
-    if (cameraStream) {
-        cameraStream.getTracks().forEach(track => track.stop());
-        cameraStream = null;
-    }
-
-    Object.keys(cameraConfig).forEach(mode => {
-        const cfg = cameraConfig[mode];
-        const video = document.getElementById(cfg.videoId);
-        if (video) {
-            video.pause();
-            video.srcObject = null;
-        }
-        const container = document.getElementById(cfg.containerId);
-        const startBtn = document.getElementById(cfg.startBtnId);
-        const captureBtn = document.getElementById(cfg.captureBtnId);
-        const stopBtn = document.getElementById(cfg.stopBtnId);
-
-        if (container) container.hidden = true;
-        if (startBtn) startBtn.hidden = false;
-        if (captureBtn) captureBtn.hidden = true;
-        if (stopBtn) stopBtn.hidden = true;
-    });
-
-    activeCameraMode = null;
-}
-
-async function captureFromMode(mode) {
-    const cfg = cameraConfig[mode];
-    if (!cfg) return;
-
-    const video = document.getElementById(cfg.videoId);
-    const canvas = document.getElementById(cfg.canvasId);
-
-    if (!video || !canvas || !video.videoWidth) {
-        setCameraMessage(mode, getText("Camera is not ready yet.", "کیمرہ ابھی تیار نہیں ہے۔"), true);
-        return;
-    }
-
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-
-    canvas.toBlob(async blob => {
-        if (!blob) {
-            setCameraMessage(mode, getText("Could not capture image.", "تصویر نہیں لی جا سکی۔"), true);
-            return;
-        }
-        const file = new File([blob], `${mode}-capture.jpg`, { type: "image/jpeg" });
-        await cfg.onCapture(file);
-    }, "image/jpeg", 0.95);
-}
-
-// Keep backward compatibility
-async function startCamera() {
-    return startCameraForMode("scanner");
-}
-async function captureStudentCard() {
-    return captureFromMode("scanner");
-}
-
-function downloadExcelFile() {
+function downloadMasterExcel() {
     window.location.href = `${API_BASE}/export-excel`;
 }
 
@@ -1418,87 +1073,286 @@ function downloadAllRoutesZip() {
 }
 
 // ==========================================
-// EVENT LISTENERS
+// CAMERA HELPERS
+// ==========================================
+
+const cameraConfig = {
+    scanner: {
+        videoId: "scannerVideo",
+        canvasId: "scannerCanvas",
+        statusId: "scannerCameraStatus",
+        startBtnId: "startScannerCameraButton",
+        stopBtnId: "stopScannerCameraButton",
+        captureBtnId: "captureCardButton",
+        onCapture: file => scanStudentCard(file, "camera")
+    },
+    voucher: {
+        videoId: "voucherVideo",
+        canvasId: "voucherCanvas",
+        statusId: "voucherCameraStatus",
+        startBtnId: "startVoucherCameraButton",
+        stopBtnId: "stopVoucherCameraButton",
+        captureBtnId: "captureVoucherButton",
+        onCapture: file => scanVoucherFile(file, "camera")
+    },
+    attendance: {
+        videoId: "attendanceVideo",
+        canvasId: "attendanceCanvas",
+        statusId: "attendanceCameraStatus",
+        startBtnId: "startAttendanceCameraButton",
+        stopBtnId: "stopAttendanceCameraButton",
+        captureBtnId: "captureAttendanceButton",
+        onCapture: file => scanAttendanceCard(file, "camera")
+    }
+};
+
+function setCameraMessage(mode, message, isError = false) {
+    const cfg = cameraConfig[mode];
+    if (!cfg) return;
+    const el = document.getElementById(cfg.statusId);
+    if (!el) return;
+    el.textContent = message;
+    el.style.color = isError ? "#c0392b" : "#16834a";
+}
+
+function stopCamera() {
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+    Object.keys(cameraConfig).forEach(mode => {
+        const cfg = cameraConfig[mode];
+        const video = document.getElementById(cfg.videoId);
+        const startBtn = document.getElementById(cfg.startBtnId);
+        const stopBtn = document.getElementById(cfg.stopBtnId);
+        const capBtn = document.getElementById(cfg.captureBtnId);
+        if (video) {
+            video.srcObject = null;
+            video.hidden = true;
+        }
+        if (startBtn) startBtn.disabled = false;
+        if (stopBtn) stopBtn.disabled = true;
+        if (capBtn) capBtn.disabled = true;
+    });
+    activeCameraMode = null;
+}
+
+async function startCamera(mode) {
+    const cfg = cameraConfig[mode];
+    if (!cfg) return;
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+        setCameraMessage(mode, getText("Camera is not supported in this browser.", "اس براؤزر میں کیمرہ سپورٹ نہیں ہے۔"), true);
+        return;
+    }
+
+    stopCamera();
+    try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+        });
+        activeCameraMode = mode;
+
+        const video = document.getElementById(cfg.videoId);
+        const startBtn = document.getElementById(cfg.startBtnId);
+        const stopBtn = document.getElementById(cfg.stopBtnId);
+        const capBtn = document.getElementById(cfg.captureBtnId);
+
+        if (video) {
+            video.srcObject = cameraStream;
+            video.hidden = false;
+            await video.play();
+        }
+        if (startBtn) startBtn.disabled = true;
+        if (stopBtn) stopBtn.disabled = false;
+        if (capBtn) capBtn.disabled = false;
+
+        setCameraMessage(mode, getText("Camera ready.", "کیمرہ تیار ہے۔"), false);
+    } catch (error) {
+        setCameraMessage(mode, error.message || "Could not access camera.", true);
+    }
+}
+
+function captureFromCamera(mode) {
+    const cfg = cameraConfig[mode];
+    if (!cfg) return;
+    const video = document.getElementById(cfg.videoId);
+    const canvas = document.getElementById(cfg.canvasId);
+    if (!video || !canvas || !video.videoWidth) return;
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob(blob => {
+        if (!blob) return;
+        const file = new File([blob], `${mode}-capture.png`, { type: "image/png" });
+        cfg.onCapture(file);
+    }, "image/png");
+}
+
+// ==========================================
+// SETTINGS
+// ==========================================
+
+async function loadSettings() {
+    try {
+        const res = await apiRequest(`${API_BASE}/settings`);
+        const s = res.settings || {};
+        const instInput = document.getElementById("instituteNameInput");
+        const confInput = document.getElementById("minConfidenceInput");
+        const reqCheck = document.getElementById("requirePaidVoucherInput");
+        if (instInput) instInput.value = s.instituteName || "";
+        if (confInput) confInput.value = s.minOcrConfidence ?? 30;
+        if (reqCheck) reqCheck.checked = Boolean(s.requirePaidVoucherForAttendance);
+    } catch (error) {
+        console.error("Load settings error:", error);
+    }
+}
+
+async function saveSettings(event) {
+    event.preventDefault();
+    const msgEl = document.getElementById("settingsMessage");
+    try {
+        const payload = {
+            instituteName: document.getElementById("instituteNameInput")?.value?.trim(),
+            minOcrConfidence: Number(document.getElementById("minConfidenceInput")?.value || 30),
+            requirePaidVoucherForAttendance: Boolean(document.getElementById("requirePaidVoucherInput")?.checked)
+        };
+        const res = await apiRequest(`${API_BASE}/settings`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        if (msgEl) {
+            msgEl.style.color = "#16834a";
+            msgEl.textContent = res.message || "Settings saved.";
+        }
+    } catch (error) {
+        if (msgEl) {
+            msgEl.style.color = "#c0392b";
+            msgEl.textContent = error.message;
+        }
+    }
+}
+
+// ==========================================
+// INITIALIZATION & EVENT BINDINGS
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", async () => {
-
-    document.getElementById("languageToggle")?.addEventListener("click", () => {
-        setLanguage(currentLanguage === "en" ? "ur" : "en");
-    });
-
     document.querySelectorAll(".nav-link").forEach(link => {
-        link.addEventListener("click", event => {
-            event.preventDefault();
+        link.addEventListener("click", e => {
+            e.preventDefault();
             showPage(link.dataset.page);
         });
     });
 
-    document.querySelectorAll("[data-open-page]").forEach(button => {
-        button.addEventListener("click", () => {
-            showPage(button.dataset.openPage);
+    const langBtn = document.getElementById("languageToggle");
+    if (langBtn) {
+        langBtn.addEventListener("click", () => {
+            setLanguage(currentLanguage === "en" ? "ur" : "en");
         });
-    });
+    }
 
-    // Route selectors
-    document.getElementById("quickRouteSelect")
-        ?.addEventListener("change", e => handleRouteSelectionChange(e.target.value));
-    document.getElementById("scannerRouteSelect")
-        ?.addEventListener("change", e => handleRouteSelectionChange(e.target.value));
-    document.getElementById("filterStudentsByRoute")
-        ?.addEventListener("change", renderStudents);
+    const quickSelect = document.getElementById("quickRouteSelect");
+    if (quickSelect) {
+        quickSelect.addEventListener("change", e => handleRouteSelectionChange(e.target.value));
+    }
 
-    // Route form
-    document.getElementById("routeForm")?.addEventListener("submit", saveRoute);
-    document.getElementById("cancelEditButton")?.addEventListener("click", resetRouteForm);
+    const scannerSelect = document.getElementById("scannerRouteSelect");
+    if (scannerSelect) {
+        scannerSelect.addEventListener("change", e => handleRouteSelectionChange(e.target.value));
+    }
 
-    // Student ID scanner (upload + live camera)
-    document.getElementById("studentCardImage")?.addEventListener("change", handleStudentImageSelection);
-    document.getElementById("scanStudentCardButton")?.addEventListener("click", () => {
-        const file = document.getElementById("studentCardImage")?.files?.[0];
-        scanStudentCard(file, "upload");
-    });
-    document.getElementById("clearStudentCardButton")?.addEventListener("click", clearStudentImage);
-    document.getElementById("startCameraButton")?.addEventListener("click", () => startCameraForMode("scanner"));
-    document.getElementById("captureCardButton")?.addEventListener("click", () => captureFromMode("scanner"));
-    document.getElementById("stopCameraButton")?.addEventListener("click", stopCamera);
+    const filterSelect = document.getElementById("filterStudentsByRoute");
+    if (filterSelect) {
+        filterSelect.addEventListener("change", () => renderStudents());
+    }
 
-    // Fee Voucher scanner (upload + live camera)
-    document.getElementById("voucherImageInput")?.addEventListener("change", handleVoucherImageSelection);
-    document.getElementById("scanVoucherButton")?.addEventListener("click", () => {
-        const file = document.getElementById("voucherImageInput")?.files?.[0];
-        scanVoucherFile(file, "upload");
-    });
-    document.getElementById("clearVoucherButton")?.addEventListener("click", clearVoucherImage);
-    document.getElementById("startVoucherCameraButton")?.addEventListener("click", () => startCameraForMode("voucher"));
-    document.getElementById("captureVoucherButton")?.addEventListener("click", () => captureFromMode("voucher"));
-    document.getElementById("stopVoucherCameraButton")?.addEventListener("click", stopCamera);
+    const routeForm = document.getElementById("routeForm");
+    if (routeForm) {
+        routeForm.addEventListener("submit", saveRoute);
+    }
 
-    // Attendance scanner (upload + live camera)
-    document.getElementById("attendanceCardInput")?.addEventListener("change", handleAttendanceCardSelection);
-    document.getElementById("scanAttendanceButton")?.addEventListener("click", () => {
-        const file = document.getElementById("attendanceCardInput")?.files?.[0];
-        scanAttendanceFile(file, "upload");
-    });
-    document.getElementById("clearAttendanceCardButton")?.addEventListener("click", clearAttendanceCardImage);
-    document.getElementById("startAttendanceCameraButton")?.addEventListener("click", () => startCameraForMode("attendance"));
-    document.getElementById("captureAttendanceButton")?.addEventListener("click", () => captureFromMode("attendance"));
-    document.getElementById("stopAttendanceCameraButton")?.addEventListener("click", stopCamera);
+    const cancelEditBtn = document.getElementById("cancelEditButton");
+    if (cancelEditBtn) {
+        cancelEditBtn.addEventListener("click", resetRouteForm);
+    }
 
-    // Settings
-    document.getElementById("settingsForm")?.addEventListener("submit", saveSettings);
+    const cardInput = document.getElementById("studentCardImage");
+    const scanCardBtn = document.getElementById("scanStudentCardButton");
+    const cardPreview = document.getElementById("studentCardPreview");
 
-    // Excel downloads
-    document.getElementById("exportExcelButton")?.addEventListener("click", downloadExcelFile);
-    document.getElementById("exportAllRoutesZipButton")?.addEventListener("click", downloadAllRoutesZip);
+    if (cardInput) {
+        cardInput.addEventListener("change", () => {
+            const file = cardInput.files?.[0];
+            if (scanCardBtn) scanCardBtn.disabled = !file;
+            if (cardPreview) {
+                if (file) {
+                    cardPreview.src = URL.createObjectURL(file);
+                    cardPreview.hidden = false;
+                } else {
+                    cardPreview.hidden = true;
+                }
+            }
+        });
+    }
 
-    // Initial load
+    if (scanCardBtn) {
+        scanCardBtn.addEventListener("click", () => {
+            const file = cardInput?.files?.[0];
+            if (file) scanStudentCard(file, "upload");
+        });
+    }
+
+    const voucherInput = document.getElementById("voucherImageInput");
+    const scanVoucherBtn = document.getElementById("scanVoucherButton");
+    const voucherPreview = document.getElementById("voucherPreviewImage");
+
+    if (voucherInput) {
+        voucherInput.addEventListener("change", () => {
+            const file = voucherInput.files?.[0];
+            if (scanVoucherBtn) scanVoucherBtn.disabled = !file;
+            if (voucherPreview) {
+                if (file) {
+                    voucherPreview.src = URL.createObjectURL(file);
+                    voucherPreview.hidden = false;
+                } else {
+                    voucherPreview.hidden = true;
+                }
+            }
+        });
+    }
+
+    if (scanVoucherBtn) {
+        scanVoucherBtn.addEventListener("click", () => {
+            const file = voucherInput?.files?.[0];
+            if (file) scanVoucherFile(file, "upload");
+        });
+    }
+
+    const attendanceInput = document.getElementById("attendanceCardInput");
+    const scanAttendanceBtn = document.getElementById("scanAttendanceCardButton");
+    if (scanAttendanceBtn) {
+        scanAttendanceBtn.addEventListener("click", () => {
+            const file = attendanceInput?.files?.[0];
+            if (file) scanAttendanceCard(file, "upload");
+        });
+    }
+
+    const settingsForm = document.getElementById("settingsForm");
+    if (settingsForm) {
+        settingsForm.addEventListener("submit", saveSettings);
+    }
+
     setLanguage(currentLanguage);
-    await loadSettings();
-    await loadRoutes();
-    await loadVouchers();
-    await loadStudents();
-    await loadAttendance();
-    showPage("dashboard");
-
+    await Promise.all([
+        loadRoutes(),
+        loadStudents(),
+        loadVouchers(),
+        loadAttendance()
+    ]);
 });
