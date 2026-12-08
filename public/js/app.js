@@ -122,6 +122,35 @@ function getArrayResponse(response, key) {
     return [];
 }
 
+async function runBrowserOCR(file, statusCallback) {
+    if (!window.Tesseract) {
+        throw new Error("Tesseract OCR library failed to load. Check internet connection.");
+    }
+
+    const result = await window.Tesseract.recognize(file, "eng", {
+        logger: info => {
+            if (
+                typeof statusCallback === "function" &&
+                info.status === "recognizing text" &&
+                typeof info.progress === "number"
+            ) {
+                const pct = Math.round(info.progress * 100);
+                statusCallback(
+                    getText(
+                        `⏳ Reading text... ${pct}%`,
+                        `⏳ متن پڑھا جا رہا ہے... ${pct}%`
+                    )
+                );
+            }
+        }
+    });
+
+    return {
+        extractedText: String(result?.data?.text || "").trim(),
+        confidence: Math.round(result?.data?.confidence || 0)
+    };
+}
+
 // ==========================================
 // LANGUAGE
 // ==========================================
@@ -730,16 +759,26 @@ async function scanStudentCard(file, source = "upload") {
     if (scanButton) scanButton.disabled = true;
     if (captureButton) captureButton.disabled = true;
 
-    const scanningMsg = getText("⏳ Scanning card & saving automatically...", "⏳ کارڈ اسکین ہو رہا ہے اور خودکار محفوظ ہو رہا ہے...");
-    showScanMessage(scanningMsg);
-    if (source === "camera") setCameraMessage("scanner", scanningMsg);
+    const updateProgress = msg => {
+        showScanMessage(msg);
+        if (source === "camera") setCameraMessage("scanner", msg);
+    };
 
-    const formData = new FormData();
-    formData.append("image", file);
-    formData.append("routeId", selectedRouteId);
+    updateProgress(getText("⏳ Scanning card & saving automatically...", "⏳ کارڈ اسکین ہو رہا ہے اور خودکار محفوظ ہو رہا ہے..."));
 
     try {
-        const response = await fetch(`${API_BASE}/scan-student-card`, { method: "POST", body: formData });
+        const { extractedText, confidence } = await runBrowserOCR(file, updateProgress);
+
+        const response = await fetch(`${API_BASE}/scan-student-card`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                routeId: selectedRouteId,
+                extractedText,
+                confidence
+            })
+        });
+
         let result = {};
         try {
             result = await response.json();
@@ -853,18 +892,24 @@ async function scanVoucherFile(file, source = "upload") {
     isScanning = true;
     if (btn) btn.disabled = true;
 
-    const busyMsg = getText("⏳ Scanning fee voucher...", "⏳ فیس واؤچر اسکین ہو رہا ہے...");
-    if (msgEl) {
-        msgEl.style.color = "#5356a6";
-        msgEl.textContent = busyMsg;
-    }
-    if (source === "camera") setCameraMessage("voucher", busyMsg, false);
+    const updateProgress = msg => {
+        if (msgEl) {
+            msgEl.style.color = "#5356a6";
+            msgEl.textContent = msg;
+        }
+        if (source === "camera") setCameraMessage("voucher", msg, false);
+    };
 
-    const formData = new FormData();
-    formData.append("image", file);
+    updateProgress(getText("⏳ Scanning fee voucher...", "⏳ فیس واؤچر اسکین ہو رہا ہے..."));
 
     try {
-        const response = await fetch(`${API_BASE}/scan-voucher`, { method: "POST", body: formData });
+        const { extractedText } = await runBrowserOCR(file, updateProgress);
+
+        const response = await fetch(`${API_BASE}/scan-voucher`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ extractedText })
+        });
         const result = await response.json();
 
         if (!response.ok || !result.success) {
@@ -1020,19 +1065,27 @@ async function scanAttendanceCard(file, source = "upload") {
     const msgEl = document.getElementById("attendanceMessage");
     isScanning = true;
 
-    const busyMsg = getText("⏳ Scanning ID card for attendance...", "⏳ حاضری کے لیے شناختی کارڈ اسکین ہو رہا ہے...");
-    if (msgEl) {
-        msgEl.style.color = "#5356a6";
-        msgEl.textContent = busyMsg;
-    }
-    if (source === "camera") setCameraMessage("attendance", busyMsg, false);
+    const updateProgress = msg => {
+        if (msgEl) {
+            msgEl.style.color = "#5356a6";
+            msgEl.textContent = msg;
+        }
+        if (source === "camera") setCameraMessage("attendance", msg, false);
+    };
 
-    const formData = new FormData();
-    formData.append("image", file);
-    if (selectedRouteId) formData.append("routeId", selectedRouteId);
+    updateProgress(getText("⏳ Scanning ID card for attendance...", "⏳ حاضری کے لیے شناختی کارڈ اسکین ہو رہا ہے..."));
 
     try {
-        const response = await fetch(`${API_BASE}/attendance/scan`, { method: "POST", body: formData });
+        const { extractedText } = await runBrowserOCR(file, updateProgress);
+
+        const payload = { extractedText };
+        if (selectedRouteId) payload.routeId = selectedRouteId;
+
+        const response = await fetch(`${API_BASE}/attendance/scan`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
         const result = await response.json();
         if (!response.ok || !result.success) {
             throw new Error(result.message || "Could not mark attendance from card.");
