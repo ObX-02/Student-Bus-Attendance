@@ -1,0 +1,39 @@
+
+[
+  {
+    "id": 1,
+    "name": "Choti Zareen",
+    "routeNumber": "5",
+    "active": true
+  },
+  {
+    "id": 2,
+    "name": "Chouk Quraishi",
+    "routeNumber": "",
+    "active": true
+  },
+  {
+    "id": 3,
+    "name": "Kot Chutta",
+    "routeNumber": "",
+    "active": true
+  },
+  {
+    "id": 4,
+    "name": "Shadan Lund",
+    "routeNumber": "",
+    "active": true
+  },
+  {
+    "id": 5,
+    "name": "Shah Sadar Din",
+    "routeNumber": "",
+    "active": true
+  },
+  {
+    "id": 6,
+    "name": "Jampour",
+    "routeNumber": "",
+    "active": true
+  }
+]

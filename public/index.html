@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102a43">
+    <title>Student Bus Attendance System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="logo">
+            <span>🎓</span>
+            <div>
+                <h2 id="sidebarInstituteName">Student Bus</h2>
+                <small>Attendance System</small>
+            </div>
+        </div>
+
+        <nav>
+            <a href="#" class="nav-link active" data-page="dashboard">
+                <span>▦</span>
+                <span data-en="Dashboard" data-ur="ڈیش بورڈ">Dashboard</span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="scanner">
+                <span>▣</span>
+                <span data-en="Student Scanner" data-ur="اسٹوڈنٹ اسکینر">Student Scanner</span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="voucher">
+                <span>📄</span>
+                <span data-en="Fee Voucher" data-ur="فیس واؤچر">Fee Voucher</span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="attendance">
+                <span>✓</span>
+                <span data-en="Attendance" data-ur="حاضری">Attendance</span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="students">
+                <span>👥</span>
+                <span data-en="Student Records" data-ur="طلبہ کا ریکارڈ">Student Records</span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="routes">
+                <span>🚌</span>
+                <span data-en="Routes" data-ur="بس روٹس">Routes</span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="settings">
+                <span>⚙</span>
+                <span data-en="Settings" data-ur="ترتیبات">Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <small>Student Transport Management</small>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1 id="pageTitle" data-en="Dashboard" data-ur="ڈیش بورڈ">Dashboard</h1>
+                <p id="pageSubtitle"
+                   data-en="Welcome to Student Bus Attendance System"
+                   data-ur="اسٹوڈنٹ بس حاضری سسٹم میں خوش آمدید">
+                    Welcome to Student Bus Attendance System
+                </p>
+            </div>
+            <button id="languageToggle" type="button">اردو</button>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="dashboardPage" class="page-section">
+
+            <section class="route-section">
+                <div style="flex:1;">
+                    <h3 data-en="Step 1: Select Your Bus Route"
+                        data-ur="پہلا مرحلہ: اپنا بس روٹ منتخب کریں">
+                        Step 1: Select Your Bus Route
+                    </h3>
+
+                    <p id="selectedRoute"
+                       style="font-weight:bold; color:#393477; margin-bottom:10px;"
+                       data-en="No route selected"
+                       data-ur="کوئی روٹ منتخب نہیں">
+                        No route selected
+                    </p>
+
+                    <select id="quickRouteSelect"
+                            style="width:100%; max-width:380px; padding:12px 14px; border-radius:10px;
+                                   border:2px solid #6256c7; font-size:15px; font-weight:bold;
+                                   background:#ffffff; color:#303451; cursor:pointer;">
+                        <option value="">-- Select Bus Route / بس روٹ منتخب کریں --</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button type="button" class="action-button"
+                            data-open-page="scanner"
+                            style="padding:14px 22px; font-size:15px;"
+                            data-en="Step 2: Scan Cards 📷"
+                            data-ur="دوسرا مرحلہ: کارڈ اسکین کریں 📷">
+                        Step 2: Scan Cards 📷
+                    </button>
+
+                    <button id="routeButton" type="button"
+                            data-open-page="routes"
+                            data-en="+ Add / Edit Routes"
+                            data-ur="+ روٹس شامل / تبدیل کریں">
+                        + Add / Edit Routes
+                    </button>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <p data-en="Total Students" data-ur="کل طلبہ">Total Students</p>
+                    <h2 id="totalStudents">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🚌</div>
+                    <p data-en="Today's Attendance" data-ur="آج کی حاضری">Today's Attendance</p>
+                    <h2 id="todayAttendance">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📄</div>
+                    <p data-en="Verified Vouchers" data-ur="تصدیق شدہ واؤچرز">Verified Vouchers</p>
+                    <h2 id="verifiedVouchers">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <p data-en="Pending Verification" data-ur="زیرِ تصدیق">Pending Verification</p>
+                    <h2 id="pendingVerification">0</h2>
+                </div>
+            </section>
+
+            <section class="section-heading">
+                <h2 data-en="Main Operations" data-ur="اہم کام">Main Operations</h2>
+                <p data-en="Manage student scanning and transport attendance"
+                   data-ur="طلبہ کی اسکیننگ اور بس حاضری کا انتظام کریں">
+                    Manage student scanning and transport attendance
+                </p>
+            </section>
+
+            <section class="operations-grid">
+                <div class="operation-card">
+                    <span class="operation-icon">🪪</span>
+                    <h3 data-en="Student ID Scanner" data-ur="اسٹوڈنٹ آئی ڈی اسکینر">Student ID Scanner</h3>
+                    <p data-en="Scan student cards and automatically save their records."
+                       data-ur="طلبہ کے کارڈ اسکین کریں اور ان کا ریکارڈ خودکار طور پر محفوظ کریں۔">
+                        Scan student cards and automatically save their records.
+                    </p>
+                    <button type="button" class="action-button" data-open-page="scanner"
+                            data-en="Open Scanner" data-ur="اسکینر کھولیں">Open Scanner</button>
+                </div>
+
+                <div class="operation-card">
+                    <span class="operation-icon">📑</span>
+                    <h3 data-en="Fee Voucher Scanner" data-ur="فیس واؤچر اسکینر">Fee Voucher Scanner</h3>
+                    <p data-en="Scan and verify student fee vouchers."
+                       data-ur="طلبہ کے فیس واؤچر اسکین اور تصدیق کریں۔">
+                        Scan and verify student fee vouchers.
+                    </p>
+                    <button type="button" class="action-button" data-open-page="voucher"
+                            data-en="Open Voucher Scanner" data-ur="واؤچر اسکینر کھولیں">Open Voucher Scanner</button>
+                </div>
+
+                <div class="operation-card">
+                    <span class="operation-icon">✓</span>
+                    <h3 data-en="Bus Attendance" data-ur="بس حاضری">Bus Attendance</h3>
+                    <p data-en="Mark and view daily student bus attendance."
+                       data-ur="روزانہ طلبہ کی بس حاضری لگائیں اور دیکھیں۔">
+                        Mark and view daily student bus attendance.
+                    </p>
+                    <button type="button" class="action-button" data-open-page="attendance"
+                            data-en="Open Attendance" data-ur="حاضری کھولیں">Open Attendance</button>
+                </div>
+
+                <div class="operation-card">
+                    <span class="operation-icon">👨‍🎓</span>
+                    <h3 data-en="Student Records & Excel" data-ur="طلبہ کا ریکارڈ اور ایکسل">Student Records & Excel</h3>
+                    <p data-en="View route boxes, saved students, and download Excel files."
+                       data-ur="روٹ باکسز، محفوظ طلبہ اور ایکسل فائلیں دیکھیں اور ڈاؤن لوڈ کریں۔">
+                        View route boxes, saved students, and download Excel files.
+                    </p>
+                    <button type="button" class="action-button" data-open-page="students"
+                            data-en="View Records & Download" data-ur="ریکارڈ اور ڈاؤن لوڈ">View Records & Download</button>
+                </div>
+            </section>
+
+            <section class="recent-section">
+                <h2 data-en="Recent Activity" data-ur="حالیہ سرگرمیاں">Recent Activity</h2>
+                <div id="recentActivityList" class="empty-state">
+                    <span>📋</span>
+                    <p data-en="No activity recorded yet." data-ur="ابھی تک کوئی سرگرمی ریکارڈ نہیں ہوئی۔">
+                        No activity recorded yet.
+                    </p>
+                </div>
+            </section>
+
+        </section>
+
+        <!-- STUDENT ID SCANNER PAGE -->
+        <section id="scannerPage" class="page-section" hidden>
+
+            <section class="section-heading">
+                <h2 data-en="Student ID Card Scanner" data-ur="اسٹوڈنٹ آئی ڈی کارڈ اسکینر">
+                    Student ID Card Scanner
+                </h2>
+                <p data-en="Scan student cards. Name, Registration No., CNIC, Department, and current Semester will be detected and saved automatically."
+                   data-ur="طلبہ کے کارڈ اسکین کریں۔ نام، رجسٹریشن نمبر، شناختی کارڈ، شعبہ اور موجودہ سمسٹر خودکار طور پر محفوظ ہوگا۔">
+                    Scan student cards. Name, Registration No., CNIC, Department, and current Semester will be detected and saved automatically.
+                </p>
+            </section>
+
+            <section class="route-section">
+                <div style="flex:1;">
+                    <h3 data-en="Current Bus Route (All scanned cards save here)"
+                        data-ur="موجودہ بس روٹ (تمام کارڈ اس روٹ میں محفوظ ہوں گے)">
+                        Current Bus Route (All scanned cards save here)
+                    </h3>
+                    <p id="scannerSelectedRoute"
+                       style="font-weight:bold; color:#393477; margin-bottom:10px;"
+                       data-en="Select a route first"
+                       data-ur="پہلے روٹ منتخب کریں">
+                        Select a route first
+                    </p>
+                    <select id="scannerRouteSelect"
+                            style="width:100%; max-width:380px; padding:11px 13px; border-radius:10px;
+                                   border:2px solid #6256c7; font-size:14px; font-weight:bold;
+                                   background:#ffffff; color:#303451; cursor:pointer;">
+                        <option value="">-- Select Bus Route / بس روٹ منتخب کریں --</option>
+                    </select>
+                </div>
+            </section>
+
+            <section class="route-form-card scanner-card">
+                <h2 data-en="Live Camera Scanner" data-ur="لائیو کیمرہ اسکینر">
+                    Live Camera Scanner
+                </h2>
+                <p data-en="Tap Start Camera, hold the student ID card clearly in front of the camera, and tap Capture & Auto-Save."
+                   data-ur="کیمرہ شروع کریں دبائیں، کارڈ سامنے رکھیں اور تصویر لیں اور خودکار محفوظ کریں دبائیں۔">
+                    Tap Start Camera, hold the student ID card clearly in front of the camera, and tap Capture & Auto-Save.
+                </p>
+
+                <div id="cameraPreviewContainer" hidden style="margin-top:20px; text-align:center;">
+                    <video id="studentCardVideo" autoplay playsinline muted
+                           style="width:100%; max-width:600px; max-height:400px; background:#202938; border-radius:12px; object-fit:contain;">
+                    </video>
+                    <canvas id="studentCardCanvas" hidden></canvas>
+                </div>
+
+                <div class="form-buttons" style="margin-top:18px;">
+                    <button type="button" id="startCameraButton"
+                            style="background:#6256c7; color:white; padding:14px 22px; border-radius:10px; font-size:15px; font-weight:bold;"
+                            data-en="📷 Start Camera" data-ur="📷 کیمرہ شروع کریں">
+                        📷 Start Camera
+                    </button>
+
+                    <button type="button" id="captureCardButton" hidden
+                            style="background:#21966b; color:white; padding:14px 24px; border-radius:10px; font-size:15px; font-weight:bold;"
+                            data-en="✅ Capture & Auto-Save" data-ur="✅ تصویر لیں اور خودکار محفوظ کریں">
+                        ✅ Capture & Auto-Save
+                    </button>
+
+                    <button type="button" id="stopCameraButton" hidden
+                            style="background:#dc626e; color:white; padding:14px 20px; border-radius:10px; font-size:14px; font-weight:bold;"
+                            data-en="Stop Camera" data-ur="کیمرہ بند کریں">
+                        Stop Camera
+                    </button>
+                </div>
+
+                <p id="cameraMessage" role="status" aria-live="polite" style="margin-top:12px; font-weight:bold;"></p>
+            </section>
+
+            <section class="route-form-card scanner-card">
+                <h2 data-en="Or Select an ID Card Image" data-ur="یا شناختی کارڈ کی تصویر منتخب کریں">
+                    Or Select an ID Card Image
+                </h2>
+
+                <div class="form-group">
+                    <label for="studentCardImage" data-en="Select ID Card Image" data-ur="آئی ڈی کارڈ کی تصویر منتخب کریں">
+                        Select ID Card Image
+                    </label>
+                    <input type="file" id="studentCardImage" accept="image/jpeg,image/png,image/webp">
+                </div>
+
+                <div id="studentCardPreviewContainer" hidden>
+                    <h3 data-en="Image Preview" data-ur="تصویر کا پیش نظارہ">Image Preview</h3>
+                    <img id="studentCardPreview" alt="Student ID Card Preview"
+                         style="display:block; max-width:100%; max-height:350px; object-fit:contain; margin:15px auto;">
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" id="scanStudentCardButton" disabled
+                            data-en="Scan & Auto-Save Image" data-ur="تصویر اسکین اور محفوظ کریں">
+                        Scan & Auto-Save Image
+                    </button>
+                    <button type="button" id="clearStudentCardButton" data-en="Clear" data-ur="صاف کریں">
+                        Clear
+                    </button>
+                </div>
+
+                <p id="studentScanMessage" role="status" aria-live="polite" style="font-weight:bold;"></p>
+            </section>
+
+            <section class="route-form-card scanner-result-card" id="studentScanResult" hidden>
+                <h2 data-en="Latest Scan Result" data-ur="تازہ ترین اسکین کا نتیجہ">Latest Scan Result</h2>
+
+                <div id="scanMissingAlert" hidden
+                     style="background:#fff0f0; border:1px solid #f5c2c7; color:#b02a37;
+                            padding:12px 15px; border-radius:10px; margin:12px 0; font-size:13px; font-weight:bold;">
+                </div>
+
+                <div class="form-group">
+                    <label for="scannedStudentName" data-en="Student Name" data-ur="طالب علم کا نام">Student Name</label>
+                    <input type="text" id="scannedStudentName" placeholder="Not detected" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="scannedRegistrationNumber" data-en="Registration Number" data-ur="رجسٹریشن نمبر">Registration Number</label>
+                    <input type="text" id="scannedRegistrationNumber" placeholder="Not detected" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="scannedCNICNumber" data-en="CNIC Number" data-ur="شناختی کارڈ نمبر">CNIC Number</label>
+                    <input type="text" id="scannedCNICNumber" placeholder="Not detected" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="scannedDepartment" data-en="Department" data-ur="شعبہ">Department</label>
+                    <input type="text" id="scannedDepartment" placeholder="Not detected" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="scannedSemester" data-en="Current Semester (Auto-Calculated)" data-ur="موجودہ سمسٹر (خودکار)">Current Semester (Auto-Calculated)</label>
+                    <input type="text" id="scannedSemester" placeholder="Not detected" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label data-en="OCR Confidence" data-ur="اسکین کی درستگی">OCR Confidence</label>
+                    <p id="studentScanConfidence">-</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentExtractedText" data-en="Extracted Text" data-ur="کارڈ سے حاصل شدہ متن">Extracted Text</label>
+                    <textarea id="studentExtractedText" rows="5" readonly></textarea>
+                </div>
+            </section>
+
+        </section>
+
+        <!-- FEE VOUCHER PAGE -->
+        <section id="voucherPage" class="page-section" hidden>
+
+            <section class="section-heading">
+                <h2 data-en="Fee Voucher Scanner & Verification" data-ur="فیس واؤچر اسکینر اور تصدیق">
+                    Fee Voucher Scanner & Verification
+                </h2>
+                <p data-en="Scan a fee voucher with live camera or select an image to verify payment automatically."
+                   data-ur="لائیو کیمرے سے فیس واؤچر اسکین کریں یا تصویر منتخب کریں تاکہ ادائیگی کی خودکار تصدیق ہو سکے۔">
+                    Scan a fee voucher with live camera or select an image to verify payment automatically.
+                </p>
+            </section>
+
+            <section class="route-form-card scanner-card">
+                <h2 data-en="Live Camera Scanner (Fee Voucher)" data-ur="لائیو کیمرہ اسکینر (فیس واؤچر)">
+                    Live Camera Scanner (Fee Voucher)
+                </h2>
+                <p data-en="Open camera and hold the fee voucher clearly in front of it."
+                   data-ur="کیمرہ کھولیں اور فیس واؤچر اس کے سامنے واضح رکھیں۔">
+                    Open camera and hold the fee voucher clearly in front of it.
+                </p>
+
+                <div id="voucherCameraContainer" hidden style="margin-top:20px; text-align:center;">
+                    <video id="voucherVideo" autoplay playsinline muted
+                           style="width:100%; max-width:600px; max-height:400px; background:#202938; border-radius:12px; object-fit:contain;">
+                    </video>
+                    <canvas id="voucherCanvas" hidden></canvas>
+                </div>
+
+                <div class="form-buttons" style="margin-top:18px;">
+                    <button type="button" id="startVoucherCameraButton"
+                            style="background:#6256c7; color:white; padding:14px 22px; border-radius:10px; font-size:15px; font-weight:bold;"
+                            data-en="📷 Start Camera" data-ur="📷 کیمرہ شروع کریں">
+                        📷 Start Camera
+                    </button>
+
+                    <button type="button" id="captureVoucherButton" hidden
+                            style="background:#21966b; color:white; padding:14px 24px; border-radius:10px; font-size:15px; font-weight:bold;"
+                            data-en="✅ Capture & Verify Voucher" data-ur="✅ تصویر لیں اور واؤچر تصدیق کریں">
+                        ✅ Capture & Verify Voucher
+                    </button>
+
+                    <button type="button" id="stopVoucherCameraButton" hidden
+                            style="background:#dc626e; color:white; padding:14px 20px; border-radius:10px; font-size:14px; font-weight:bold;"
+                            data-en="Stop Camera" data-ur="کیمرہ بند کریں">
+                        Stop Camera
+                    </button>
+                </div>
+
+                <p id="voucherCameraMessage" role="status" aria-live="polite" style="margin-top:12px; font-weight:bold;"></p>
+            </section>
+
+            <section class="route-form-card scanner-card">
+                <h2 data-en="Or Select a Fee Voucher Image" data-ur="یا فیس واؤچر کی تصویر منتخب کریں">
+                    Or Select a Fee Voucher Image
+                </h2>
+
+                <div class="form-group">
+                    <label for="voucherImageInput"
+                           data-en="Select Fee Voucher Image"
+                           data-ur="فیس واؤچر کی تصویر منتخب کریں">
+                        Select Fee Voucher Image
+                    </label>
+                    <input type="file" id="voucherImageInput" accept="image/jpeg,image/png,image/webp">
+                </div>
+
+                <div id="voucherPreviewContainer" hidden>
+                    <h3 data-en="Voucher Preview" data-ur="واؤچر کا پیش نظارہ">Voucher Preview</h3>
+                    <img id="voucherPreview" alt="Fee Voucher Preview"
+                         style="display:block; max-width:100%; max-height:350px; object-fit:contain; margin:15px auto;">
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" id="scanVoucherButton" class="action-button" disabled
+                            data-en="📄 Scan & Verify Image" data-ur="📄 تصویر اسکین اور تصدیق کریں">
+                        📄 Scan & Verify Image
+                    </button>
+                    <button type="button" id="clearVoucherButton"
+                            style="background:#eeeff8; color:#393477; padding:13px 21px; border-radius:10px; font-size:13px; font-weight:bold;"
+                            data-en="Clear" data-ur="صاف کریں">
+                        Clear
+                    </button>
+                </div>
+
+                <p id="voucherMessage" role="status" aria-live="polite" style="margin-top:14px; font-weight:bold;"></p>
+            </section>
+
+            <section class="routes-list-section">
+                <div class="routes-list-heading">
+                    <div>
+                        <h2 data-en="Scanned Fee Vouchers" data-ur="اسکین شدہ فیس واؤچرز">Scanned Fee Vouchers</h2>
+                        <p data-en="Tap Verify/Toggle if bank stamp was faint on paper"
+                           data-ur="اگر مہر ہلکی ہو تو تصدیق کا بٹن دبا کر حیثیت تبدیل کریں">
+                            Tap Verify/Toggle if bank stamp was faint on paper
+                        </p>
+                    </div>
+                    <span id="voucherCount"
+                          style="background:#eeebff; color:#393477; padding:9px 15px; border-radius:20px; font-size:12px; font-weight:bold;">
+                        0
+                    </span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="routes-table">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th data-en="Student Name" data-ur="نام">Student Name</th>
+                                <th data-en="Registration No." data-ur="رجسٹریشن نمبر">Registration No.</th>
+                                <th data-en="Voucher No." data-ur="واؤچر نمبر">Voucher No.</th>
+                                <th data-en="Amount" data-ur="رقم">Amount</th>
+                                <th data-en="Status" data-ur="حیثیت">Status</th>
+                                <th data-en="Action" data-ur="اختیار">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vouchersTableBody">
+                            <tr><td colspan="7">No fee vouchers scanned yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </section>
+
+        <!-- ATTENDANCE PAGE -->
+        <section id="attendancePage" class="page-section" hidden>
+
+            <section class="section-heading">
+                <h2 data-en="Daily Bus Attendance" data-ur="روزانہ بس حاضری">Daily Bus Attendance</h2>
+                <p data-en="Scan student ID card with live camera or image, or tap Mark Present next to any student."
+                   data-ur="لائیو کیمرے یا تصویر سے کارڈ اسکین کریں یا نیچے فہرست میں طالب علم کے سامنے حاضر دبائیں۔">
+                    Scan student ID card with live camera or image, or tap Mark Present next to any student.
+                </p>
+            </section>
+
+            <section class="route-section">
+                <div style="flex:1;">
+                    <h3 data-en="Current Bus Route for Attendance" data-ur="حاضری کے لیے موجودہ بس روٹ">
+                        Current Bus Route for Attendance
+                    </h3>
+                    <p id="attendanceSelectedRoute"
+                       style="font-weight:bold; color:#393477;"
+                       data-en="Select a route from Dashboard or Scanner"
+                       data-ur="ڈیش بورڈ یا اسکینر سے روٹ منتخب کریں">
+                        Select a route from Dashboard or Scanner
+                    </p>
+                </div>
+            </section>
+
+            <section class="route-form-card scanner-card">
+                <h2 data-en="Live Camera Scanner (Attendance)" data-ur="لائیو کیمرہ اسکینر (حاضری)">
+                    Live Camera Scanner (Attendance)
+                </h2>
+                <p data-en="Hold the student ID card in front of the live camera and tap Capture & Mark Present."
+                   data-ur="طالب علم کا کارڈ کیمرے کے سامنے رکھیں اور تصویر لیں اور حاضر لگائیں دبائیں۔">
+                    Hold the student ID card in front of the live camera and tap Capture & Mark Present.
+                </p>
+
+                <div id="attendanceCameraContainer" hidden style="margin-top:20px; text-align:center;">
+                    <video id="attendanceVideo" autoplay playsinline muted
+                           style="width:100%; max-width:600px; max-height:400px; background:#202938; border-radius:12px; object-fit:contain;">
+                    </video>
+                    <canvas id="attendanceCanvas" hidden></canvas>
+                </div>
+
+                <div class="form-buttons" style="margin-top:18px;">
+                    <button type="button" id="startAttendanceCameraButton"
+                            style="background:#6256c7; color:white; padding:14px 22px; border-radius:10px; font-size:15px; font-weight:bold;"
+                            data-en="📷 Start Camera" data-ur="📷 کیمرہ شروع کریں">
+                        📷 Start Camera
+                    </button>
+
+                    <button type="button" id="captureAttendanceButton" hidden
+                            style="background:#21966b; color:white; padding:14px 24px; border-radius:10px; font-size:15px; font-weight:bold;"
+                            data-en="✅ Capture & Mark Present" data-ur="✅ تصویر لیں اور حاضر لگائیں">
+                        ✅ Capture & Mark Present
+                    </button>
+
+                    <button type="button" id="stopAttendanceCameraButton" hidden
+                            style="background:#dc626e; color:white; padding:14px 20px; border-radius:10px; font-size:14px; font-weight:bold;"
+                            data-en="Stop Camera" data-ur="کیمرہ بند کریں">
+                        Stop Camera
+                    </button>
+                </div>
+
+                <p id="attendanceCameraMessage" role="status" aria-live="polite" style="margin-top:12px; font-weight:bold;"></p>
+            </section>
+
+            <section class="route-form-card scanner-card">
+                <h2 data-en="Or Select an ID Card Image for Attendance" data-ur="یا حاضری کے لیے شناختی کارڈ کی تصویر منتخب کریں">
+                    Or Select an ID Card Image for Attendance
+                </h2>
+
+                <div class="form-group">
+                    <label for="attendanceCardInput"
+                           data-en="Select Student ID Card Image"
+                           data-ur="طالب علم کے کارڈ کی تصویر منتخب کریں">
+                        Select Student ID Card Image
+                    </label>
+                    <input type="file" id="attendanceCardInput" accept="image/jpeg,image/png,image/webp">
+                </div>
+
+                <div id="attendancePreviewContainer" hidden>
+                    <h3 data-en="Image Preview" data-ur="تصویر کا پیش نظارہ">Image Preview</h3>
+                    <img id="attendancePreview" alt="Attendance Card Preview"
+                         style="display:block; max-width:100%; max-height:350px; object-fit:contain; margin:15px auto;">
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" id="scanAttendanceButton" class="action-button" disabled
+                            data-en="✓ Scan & Mark Present" data-ur="✓ اسکین کریں اور حاضر لگائیں">
+                        ✓ Scan & Mark Present
+                    </button>
+                    <button type="button" id="clearAttendanceCardButton"
+                            style="background:#eeeff8; color:#393477; padding:13px 21px; border-radius:10px; font-size:13px; font-weight:bold;"
+                            data-en="Clear" data-ur="صاف کریں">
+                        Clear
+                    </button>
+                </div>
+
+                <p id="attendanceMessage" role="status" aria-live="polite" style="margin-top:14px; font-weight:bold;"></p>
+            </section>
+
+            <section class="routes-list-section" style="margin-bottom:25px;">
+                <div class="routes-list-heading">
+                    <div>
+                        <h2 data-en="Registered Students (One-Tap Attendance)" data-ur="محفوظ طلبہ (ایک کلک حاضری)">
+                            Registered Students (One-Tap Attendance)
+                        </h2>
+                        <p data-en="Tap Mark Present when a student boards the bus"
+                           data-ur="جب طالب علم بس میں سوار ہو تو حاضر دبائیں">
+                            Tap Mark Present when a student boards the bus
+                        </p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="routes-table">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th data-en="Student Name" data-ur="نام">Student Name</th>
+                                <th data-en="Registration No." data-ur="رجسٹریشن نمبر">Registration No.</th>
+                                <th data-en="Semester" data-ur="سمسٹر">Semester</th>
+                                <th data-en="Route" data-ur="روٹ">Route</th>
+                                <th data-en="Fee Status" data-ur="فیس">Fee Status</th>
+                                <th data-en="Attendance" data-ur="حاضری">Attendance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quickAttendanceStudentsBody">
+                            <tr><td colspan="7">Loading students...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="routes-list-section">
+                <div class="routes-list-heading">
+                    <div>
+                        <h2 data-en="Today's Attendance Log" data-ur="آج کی حاضری کا ریکارڈ">Today's Attendance Log</h2>
+                        <p id="attendanceDateDisplay"></p>
+                    </div>
+                    <span id="attendanceCount"
+                          style="background:#e4f7ef; color:#21966b; padding:9px 15px; border-radius:20px; font-size:12px; font-weight:bold;">
+                        0
+                    </span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="routes-table">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th data-en="Time" data-ur="وقت">Time</th>
+                                <th data-en="Student Name" data-ur="نام">Student Name</th>
+                                <th data-en="Registration No." data-ur="رجسٹریشن نمبر">Registration No.</th>
+                                <th data-en="Semester" data-ur="سمسٹر">Semester</th>
+                                <th data-en="Route" data-ur="روٹ">Route</th>
+                                <th data-en="Status" data-ur="حیثیت">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                            <tr><td colspan="7">No attendance marked today yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </section>
+
+        <!-- STUDENT RECORDS PAGE (ROUTE BOXES & SEPARATE ROUTE EXCEL FILES) -->
+        <section id="studentsPage" class="page-section" hidden>
+
+            <section class="section-heading">
+                <h2 data-en="Student Records by Route" data-ur="روٹ کے مطابق طلبہ کا ریکارڈ">
+                    Student Records by Route
+                </h2>
+                <p data-en="Each bus route has its own separate box and its own separate Excel file."
+                   data-ur="ہر بس روٹ کا اپنا الگ باکس اور اپنی الگ ایکسل فائل موجود ہے۔">
+                    Each bus route has its own separate box and its own separate Excel file.
+                </p>
+            </section>
+
+            <section class="route-form-card">
+                <h2 data-en="Scan Cards or Download Excel Files"
+                    data-ur="کارڈ اسکین کریں یا ایکسل فائلیں ڈاؤن لوڈ کریں">
+                    Scan Cards or Download Excel Files
+                </h2>
+                <p data-en="Download separate Excel files for each route (ZIP), or download the combined Master Excel workbook."
+                   data-ur="ہر روٹ کی الگ ایکسل فائل (ZIP) ڈاؤن لوڈ کریں یا مکمل ماسٹر ایکسل فائل لیں۔">
+                    Download separate Excel files for each route (ZIP), or download the combined Master Excel workbook.
+                </p>
+
+                <div class="form-buttons">
+                    <button type="button" class="action-button" data-open-page="scanner"
+                            data-en="📷 Open Student Scanner" data-ur="📷 اسٹوڈنٹ اسکینر کھولیں">
+                        📷 Open Student Scanner
+                    </button>
+
+                    <button type="button" id="exportAllRoutesZipButton"
+                            style="background:#6256c7; color:white; padding:13px 22px; border-radius:10px; font-size:14px; font-weight:bold;"
+                            data-en="📦 All Route Excel Files (.zip)" data-ur="📦 تمام روٹس کی ایکسل فائلیں (.zip)">
+                        📦 All Route Excel Files (.zip)
+                    </button>
+
+                    <button type="button" id="exportExcelButton"
+                            style="background:#21966b; color:white; padding:13px 22px; border-radius:10px; font-size:14px; font-weight:bold;"
+                            data-en="📥 Master Excel File (.xlsx)" data-ur="📥 ماسٹر ایکسل فائل (.xlsx)">
+                        📥 Master Excel File (.xlsx)
+                    </button>
+                </div>
+            </section>
+
+            <section class="routes-list-section">
+                <div class="routes-list-heading">
+                    <div>
+                        <h2 data-en="Route Boxes & Saved Students" data-ur="روٹ باکسز اور محفوظ طلبہ">
+                            Route Boxes & Saved Students
+                        </h2>
+                        <p data-en="Filter to view one route box or see every route box below"
+                           data-ur="کسی ایک روٹ کا باکس دیکھیں یا نیچے تمام روٹس کے باکسز دیکھیں">
+                            Filter to view one route box or see every route box below
+                        </p>
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <select id="filterStudentsByRoute"
+                                style="padding:9px 12px; border-radius:10px; border:1px solid #c8c7ed;
+                                       font-size:13px; background:#fbfbff; color:#303451;">
+                            <option value="">All Routes / تمام روٹس</option>
+                        </select>
+
+                        <span id="studentCount"
+                              style="background:#eeebff; color:#393477; padding:9px 15px; border-radius:20px; font-size:12px; font-weight:bold;">
+                            0
+                        </span>
+                    </div>
+                </div>
+
+                <div id="routeBoxesContainer" style="display:flex; flex-direction:column; gap:20px; margin-top:15px;">
+                    <p>Loading route boxes...</p>
+                </div>
+            </section>
+
+        </section>
+
+        <!-- ROUTES MANAGEMENT -->
+        <section id="routesPage" class="page-section" hidden>
+
+            <section class="section-heading">
+                <h2 data-en="Routes Management" data-ur="روٹس کا انتظام">Routes Management</h2>
+                <p data-en="Add new bus routes, route numbers, or edit existing routes anytime."
+                   data-ur="نئے بس روٹس اور روٹ نمبر شامل کریں، یا پرانے روٹس میں تبدیلی کریں۔">
+                    Add new bus routes, route numbers, or edit existing routes anytime.
+                </p>
+            </section>
+
+            <section class="route-form-card">
+                <h2 id="routeFormTitle" data-en="Add / Edit Bus Route" data-ur="بس روٹ شامل یا تبدیل کریں">Add / Edit Bus Route</h2>
+
+                <form id="routeForm">
+                    <div class="form-group">
+                        <label for="routeName" data-en="Route Name" data-ur="روٹ کا نام">Route Name</label>
+                        <input type="text" id="routeName" name="name"
+                               placeholder="e.g. City Campus to Sakhi Sarwar"
+                               data-en-placeholder="e.g. City Campus to Sakhi Sarwar"
+                               data-ur-placeholder="روٹ کا نام لکھیں"
+                               required maxlength="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="routeNumber" data-en="Route / Bus Number" data-ur="روٹ / بس نمبر">Route / Bus Number</label>
+                        <input type="text" id="routeNumber" name="routeNumber"
+                               placeholder="e.g. Route-01 / Bus 12"
+                               data-en-placeholder="e.g. Route-01 / Bus 12"
+                               data-ur-placeholder="روٹ نمبر لکھیں"
+                               maxlength="30">
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" id="saveRouteButton" data-en="Add Route" data-ur="روٹ شامل کریں">Add Route</button>
+                        <button type="button" id="cancelEditButton" hidden data-en="Cancel" data-ur="منسوخ کریں">Cancel</button>
+                    </div>
+                </form>
+
+                <p id="routeMessage" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="routes-list-section">
+                <div class="routes-list-heading">
+                    <div>
+                        <h2 data-en="Available Bus Routes" data-ur="موجودہ بس روٹس">Available Bus Routes</h2>
+                        <p data-en="All routes saved in the system (Each route gets its own Excel sheet and file)"
+                           data-ur="سسٹم میں محفوظ تمام روٹس (ہر روٹ کی الگ ایکسل شیٹ اور فائل بنتی ہے)">
+                            All routes saved in the system (Each route gets its own Excel sheet and file)
+                        </p>
+                    </div>
+                    <span id="routeCount">0</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="routes-table">
+                        <thead>
+                            <tr>
+                                <th data-en="No." data-ur="نمبر">No.</th>
+                                <th data-en="Route Name" data-ur="روٹ کا نام">Route Name</th>
+                                <th data-en="Route Number" data-ur="روٹ نمبر">Route Number</th>
+                                <th data-en="Status" data-ur="حیثیت">Status</th>
+                                <th data-en="Actions" data-ur="اختیارات">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="routesTableBody">
+                            <tr><td colspan="5">Loading routes...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </section>
+
+        <!-- SETTINGS PAGE -->
+        <section id="settingsPage" class="page-section" hidden>
+
+            <section class="section-heading">
+                <h2 data-en="System Settings" data-ur="سسٹم کی ترتیبات">System Settings</h2>
+                <p data-en="Configure transport system preferences and scanner sensitivity."
+                   data-ur="ٹرانسپورٹ سسٹم اور اسکینر کی ترتیبات تبدیل کریں۔">
+                    Configure transport system preferences and scanner sensitivity.
+                </p>
+            </section>
+
+            <section class="route-form-card" style="max-width:750px;">
+                <h2 data-en="General & Scanner Settings" data-ur="عمومی اور اسکینر کی ترتیبات">
+                    General & Scanner Settings
+                </h2>
+
+                <form id="settingsForm">
+                    <div class="form-group">
+                        <label for="settingInstituteName"
+                               data-en="University / Transport Title"
+                               data-ur="یونیورسٹی / ٹرانسپورٹ کا نام">
+                            University / Transport Title
+                        </label>
+                        <input type="text" id="settingInstituteName" maxlength="80" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="settingMinConfidence"
+                               data-en="Minimum OCR Clarity (%) — Lower allows dim photos, higher requires sharper scans"
+                               data-ur="اسکین کی کم از کم درستگی (%)">
+                            Minimum OCR Clarity (%)
+                        </label>
+                        <input type="number" id="settingMinConfidence" min="15" max="80" value="30" required>
+                    </div>
+
+                    <div class="form-group" style="flex-direction:row; align-items:center; gap:10px;">
+                        <input type="checkbox" id="settingRequireVoucher" style="width:20px; height:20px;">
+                        <label for="settingRequireVoucher" style="margin:0; cursor:pointer;"
+                               data-en="Require Verified Fee Voucher before marking Bus Attendance"
+                               data-ur="بس حاضری کے لیے تصدیق شدہ فیس واؤچر لازمی قرار دیں">
+                            Require Verified Fee Voucher before marking Bus Attendance
+                        </label>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="action-button"
+                                data-en="Save Settings" data-ur="ترتیبات محفوظ کریں">
+                            Save Settings
+                        </button>
+                    </div>
+                </form>
+
+                <p id="settingsMessage" role="status" aria-live="polite" style="margin-top:14px; font-weight:bold;"></p>
+            </section>
+
+        </section>
+
+        <footer>
+            <p>Student Bus Attendance System © 2026</p>
+        </footer>
+
+    </main>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

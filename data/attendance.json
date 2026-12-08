@@ -1,0 +1,15 @@
+[
+  {
+    "id": 1,
+    "date": "2026-12-08",
+    "time": "01:42 am",
+    "studentId": 1,
+    "studentName": "Rugiya Ismail",
+    "registrationNumber": "2024-GU-092",
+    "department": "BS Information Technology",
+    "semester": "2024 - 2028",
+    "routeId": 1,
+    "routeName": "Choti Zareen",
+    "status": "Present"
+  }
+]

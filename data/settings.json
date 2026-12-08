@@ -1,0 +1,5 @@
+{
+  "instituteName": "University Transport Service",
+  "minOcrConfidence": 30,
+  "requirePaidVoucherForAttendance": false
+}
