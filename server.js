@@ -707,7 +707,7 @@ app.get("/api/export-all-routes-zip", (req, res) => {
 // FALLBACK & SERVER START
 // ==========================================
 
-app.get("*", (req, res) => {
+app.use((req, res) => {
     res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
