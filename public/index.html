@@ -610,8 +610,8 @@
                                 <th data-en="Attendance" data-ur="حاضری">Attendance</th>
                             </tr>
                         </thead>
-                        <tbody id="quickAttendanceStudentsBody">
-                            <tr><td colspan="7">Loading students...</td></tr>
+                        <tbody id="quickAttendanceTableBody">
+                            <tr><td colspan="7">No students available yet.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -620,11 +620,11 @@
             <section class="routes-list-section">
                 <div class="routes-list-heading">
                     <div>
-                        <h2 data-en="Today's Attendance Log" data-ur="آج کی حاضری کا ریکارڈ">Today's Attendance Log</h2>
+                        <h2 data-en="Today's Attendance Sheet" data-ur="آج کی حاضری کی فہرست">Today's Attendance Sheet</h2>
                         <p id="attendanceDateDisplay"></p>
                     </div>
                     <span id="attendanceCount"
-                          style="background:#e4f7ef; color:#21966b; padding:9px 15px; border-radius:20px; font-size:12px; font-weight:bold;">
+                          style="background:#eeebff; color:#393477; padding:9px 15px; border-radius:20px; font-size:12px; font-weight:bold;">
                         0
                     </span>
                 </div>
@@ -634,12 +634,12 @@
                         <thead>
                             <tr>
                                 <th>No.</th>
-                                <th data-en="Time" data-ur="وقت">Time</th>
                                 <th data-en="Student Name" data-ur="نام">Student Name</th>
                                 <th data-en="Registration No." data-ur="رجسٹریشن نمبر">Registration No.</th>
-                                <th data-en="Semester" data-ur="سمسٹر">Semester</th>
                                 <th data-en="Route" data-ur="روٹ">Route</th>
+                                <th data-en="Time" data-ur="وقت">Time</th>
                                 <th data-en="Status" data-ur="حیثیت">Status</th>
+                                <th data-en="Date" data-ur="تاریخ">Date</th>
                             </tr>
                         </thead>
                         <tbody id="attendanceTableBody">
@@ -651,149 +651,112 @@
 
         </section>
 
-        <!-- STUDENT RECORDS PAGE (ROUTE BOXES & SEPARATE ROUTE EXCEL FILES) -->
+        <!-- STUDENT RECORDS PAGE -->
         <section id="studentsPage" class="page-section" hidden>
 
             <section class="section-heading">
-                <h2 data-en="Student Records by Route" data-ur="روٹ کے مطابق طلبہ کا ریکارڈ">
-                    Student Records by Route
+                <h2 data-en="Student Records & Route Boxes" data-ur="طلبہ کا ریکارڈ اور روٹ باکسز">
+                    Student Records & Route Boxes
                 </h2>
-                <p data-en="Each bus route has its own separate box and its own separate Excel file."
-                   data-ur="ہر بس روٹ کا اپنا الگ باکس اور اپنی الگ ایکسل فائل موجود ہے۔">
-                    Each bus route has its own separate box and its own separate Excel file.
+                <p data-en="Students are grouped inside separate route boxes. Download any single route Excel file, all routes ZIP, or master Excel."
+                   data-ur="طلبہ الگ الگ روٹ باکسز میں محفوظ ہیں۔ کسی ایک روٹ کی ایکسل فائل، تمام روٹس کی ZIP یا ماسٹر ایکسل ڈاؤن لوڈ کریں۔">
+                    Students are grouped inside separate route boxes. Download any single route Excel file, all routes ZIP, or master Excel.
                 </p>
             </section>
 
-            <section class="route-form-card">
-                <h2 data-en="Scan Cards or Download Excel Files"
-                    data-ur="کارڈ اسکین کریں یا ایکسل فائلیں ڈاؤن لوڈ کریں">
-                    Scan Cards or Download Excel Files
-                </h2>
-                <p data-en="Download separate Excel files for each route (ZIP), or download the combined Master Excel workbook."
-                   data-ur="ہر روٹ کی الگ ایکسل فائل (ZIP) ڈاؤن لوڈ کریں یا مکمل ماسٹر ایکسل فائل لیں۔">
-                    Download separate Excel files for each route (ZIP), or download the combined Master Excel workbook.
-                </p>
+            <section class="route-section">
+                <div style="flex:1;">
+                    <label for="filterStudentsByRoute"
+                           style="display:block; font-weight:bold; margin-bottom:8px;"
+                           data-en="Filter Route Boxes:"
+                           data-ur="روٹ باکسز فلٹر کریں:">
+                        Filter Route Boxes:
+                    </label>
+                    <select id="filterStudentsByRoute"
+                            style="width:100%; max-width:340px; padding:11px 13px; border-radius:10px;
+                                   border:1.5px solid #d5d7e8; font-size:14px; font-weight:bold;">
+                        <option value="">All Routes</option>
+                    </select>
+                </div>
 
-                <div class="form-buttons">
-                    <button type="button" class="action-button" data-open-page="scanner"
-                            data-en="📷 Open Student Scanner" data-ur="📷 اسٹوڈنٹ اسکینر کھولیں">
-                        📷 Open Student Scanner
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <span id="studentCount"
+                          style="background:#eeebff; color:#393477; padding:9px 15px; border-radius:20px; font-size:12px; font-weight:bold;">
+                        0
+                    </span>
+                    <button type="button" onclick="downloadAllRoutesZip()"
+                            style="background:#5356a6; color:#ffffff; border:none; padding:11px 16px; border-radius:10px; font-size:13px; font-weight:bold; cursor:pointer;"
+                            data-en="📦 All Routes ZIP" data-ur="📦 تمام روٹس ZIP">
+                        📦 All Routes ZIP
                     </button>
-
-                    <button type="button" id="exportAllRoutesZipButton"
-                            style="background:#6256c7; color:white; padding:13px 22px; border-radius:10px; font-size:14px; font-weight:bold;"
-                            data-en="📦 All Route Excel Files (.zip)" data-ur="📦 تمام روٹس کی ایکسل فائلیں (.zip)">
-                        📦 All Route Excel Files (.zip)
-                    </button>
-
-                    <button type="button" id="exportExcelButton"
-                            style="background:#21966b; color:white; padding:13px 22px; border-radius:10px; font-size:14px; font-weight:bold;"
-                            data-en="📥 Master Excel File (.xlsx)" data-ur="📥 ماسٹر ایکسل فائل (.xlsx)">
-                        📥 Master Excel File (.xlsx)
+                    <button type="button" onclick="downloadMasterExcel()" class="action-button"
+                            data-en="📊 Master Excel" data-ur="📊 ماسٹر ایکسل">
+                        📊 Master Excel
                     </button>
                 </div>
             </section>
 
-            <section class="routes-list-section">
-                <div class="routes-list-heading">
-                    <div>
-                        <h2 data-en="Route Boxes & Saved Students" data-ur="روٹ باکسز اور محفوظ طلبہ">
-                            Route Boxes & Saved Students
-                        </h2>
-                        <p data-en="Filter to view one route box or see every route box below"
-                           data-ur="کسی ایک روٹ کا باکس دیکھیں یا نیچے تمام روٹس کے باکسز دیکھیں">
-                            Filter to view one route box or see every route box below
-                        </p>
-                    </div>
-
-                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                        <select id="filterStudentsByRoute"
-                                style="padding:9px 12px; border-radius:10px; border:1px solid #c8c7ed;
-                                       font-size:13px; background:#fbfbff; color:#303451;">
-                            <option value="">All Routes / تمام روٹس</option>
-                        </select>
-
-                        <span id="studentCount"
-                              style="background:#eeebff; color:#393477; padding:9px 15px; border-radius:20px; font-size:12px; font-weight:bold;">
-                            0
-                        </span>
-                    </div>
-                </div>
-
-                <div id="routeBoxesContainer" style="display:flex; flex-direction:column; gap:20px; margin-top:15px;">
-                    <p>Loading route boxes...</p>
-                </div>
-            </section>
+            <div id="routeBoxesContainer"></div>
 
         </section>
 
-        <!-- ROUTES MANAGEMENT -->
+        <!-- ROUTES PAGE -->
         <section id="routesPage" class="page-section" hidden>
 
             <section class="section-heading">
-                <h2 data-en="Routes Management" data-ur="روٹس کا انتظام">Routes Management</h2>
-                <p data-en="Add new bus routes, route numbers, or edit existing routes anytime."
-                   data-ur="نئے بس روٹس اور روٹ نمبر شامل کریں، یا پرانے روٹس میں تبدیلی کریں۔">
-                    Add new bus routes, route numbers, or edit existing routes anytime.
+                <h2 data-en="Bus Routes Management" data-ur="بس روٹس کا انتظام">Bus Routes Management</h2>
+                <p data-en="Add, edit, or delete bus routes." data-ur="بس روٹس شامل کریں، تبدیل کریں یا حذف کریں۔">
+                    Add, edit, or delete bus routes.
                 </p>
             </section>
 
             <section class="route-form-card">
-                <h2 id="routeFormTitle" data-en="Add / Edit Bus Route" data-ur="بس روٹ شامل یا تبدیل کریں">Add / Edit Bus Route</h2>
-
+                <h2 data-en="Add / Edit Bus Route" data-ur="بس روٹ شامل / تبدیل کریں">Add / Edit Bus Route</h2>
                 <form id="routeForm">
                     <div class="form-group">
                         <label for="routeName" data-en="Route Name" data-ur="روٹ کا نام">Route Name</label>
-                        <input type="text" id="routeName" name="name"
-                               placeholder="e.g. City Campus to Sakhi Sarwar"
-                               data-en-placeholder="e.g. City Campus to Sakhi Sarwar"
-                               data-ur-placeholder="روٹ کا نام لکھیں"
-                               required maxlength="100">
+                        <input type="text" id="routeName" placeholder="e.g. City Campus Route 1" required>
                     </div>
 
                     <div class="form-group">
                         <label for="routeNumber" data-en="Route / Bus Number" data-ur="روٹ / بس نمبر">Route / Bus Number</label>
-                        <input type="text" id="routeNumber" name="routeNumber"
-                               placeholder="e.g. Route-01 / Bus 12"
-                               data-en-placeholder="e.g. Route-01 / Bus 12"
-                               data-ur-placeholder="روٹ نمبر لکھیں"
-                               maxlength="30">
+                        <input type="text" id="routeNumber" placeholder="e.g. Bus-01">
                     </div>
 
                     <div class="form-buttons">
-                        <button type="submit" id="saveRouteButton" data-en="Add Route" data-ur="روٹ شامل کریں">Add Route</button>
-                        <button type="button" id="cancelEditButton" hidden data-en="Cancel" data-ur="منسوخ کریں">Cancel</button>
+                        <button type="submit" id="saveRouteButton" class="action-button"
+                                data-en="Add Route" data-ur="روٹ شامل کریں">Add Route</button>
+                        <button type="button" id="cancelEditButton" hidden
+                                data-en="Cancel" data-ur="منسوخ کریں">Cancel</button>
                     </div>
                 </form>
-
-                <p id="routeMessage" role="status" aria-live="polite"></p>
+                <p id="routeMessage" style="margin-top:12px; font-weight:bold;"></p>
             </section>
 
             <section class="routes-list-section">
                 <div class="routes-list-heading">
                     <div>
-                        <h2 data-en="Available Bus Routes" data-ur="موجودہ بس روٹس">Available Bus Routes</h2>
-                        <p data-en="All routes saved in the system (Each route gets its own Excel sheet and file)"
-                           data-ur="سسٹم میں محفوظ تمام روٹس (ہر روٹ کی الگ ایکسل شیٹ اور فائل بنتی ہے)">
-                            All routes saved in the system (Each route gets its own Excel sheet and file)
-                        </p>
+                        <h2 data-en="Saved Bus Routes" data-ur="محفوظ بس روٹس">Saved Bus Routes</h2>
                     </div>
-                    <span id="routeCount">0</span>
+                    <span id="routeCount"
+                          style="background:#eeebff; color:#393477; padding:9px 15px; border-radius:20px; font-size:12px; font-weight:bold;">
+                        0
+                    </span>
                 </div>
 
                 <div class="table-responsive">
                     <table class="routes-table">
                         <thead>
                             <tr>
-                                <th data-en="No." data-ur="نمبر">No.</th>
+                                <th>No.</th>
                                 <th data-en="Route Name" data-ur="روٹ کا نام">Route Name</th>
-                                <th data-en="Route Number" data-ur="روٹ نمبر">Route Number</th>
+                                <th data-en="Bus Number" data-ur="بس نمبر">Bus Number</th>
                                 <th data-en="Status" data-ur="حیثیت">Status</th>
-                                <th data-en="Actions" data-ur="اختیارات">Actions</th>
+                                <th data-en="Actions" data-ur="کارروائی">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="routesTableBody">
-                            <tr><td colspan="5">Loading routes...</td></tr>
+                            <tr><td colspan="5">No routes found.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -806,64 +769,47 @@
 
             <section class="section-heading">
                 <h2 data-en="System Settings" data-ur="سسٹم کی ترتیبات">System Settings</h2>
-                <p data-en="Configure transport system preferences and scanner sensitivity."
-                   data-ur="ٹرانسپورٹ سسٹم اور اسکینر کی ترتیبات تبدیل کریں۔">
-                    Configure transport system preferences and scanner sensitivity.
+                <p data-en="Configure OCR confidence and attendance rules." data-ur="اسکین کی حد اور حاضری کی ترتیبات مقرر کریں۔">
+                    Configure OCR confidence and attendance rules.
                 </p>
             </section>
 
-            <section class="route-form-card" style="max-width:750px;">
-                <h2 data-en="General & Scanner Settings" data-ur="عمومی اور اسکینر کی ترتیبات">
-                    General & Scanner Settings
-                </h2>
-
+            <section class="route-form-card">
                 <form id="settingsForm">
                     <div class="form-group">
-                        <label for="settingInstituteName"
-                               data-en="University / Transport Title"
-                               data-ur="یونیورسٹی / ٹرانسپورٹ کا نام">
-                            University / Transport Title
-                        </label>
-                        <input type="text" id="settingInstituteName" maxlength="80" required>
+                        <label for="instituteNameInput" data-en="Institute Name" data-ur="ادارے کا نام">Institute Name</label>
+                        <input type="text" id="instituteNameInput" placeholder="University Transport Service">
                     </div>
 
                     <div class="form-group">
-                        <label for="settingMinConfidence"
-                               data-en="Minimum OCR Clarity (%) — Lower allows dim photos, higher requires sharper scans"
-                               data-ur="اسکین کی کم از کم درستگی (%)">
-                            Minimum OCR Clarity (%)
-                        </label>
-                        <input type="number" id="settingMinConfidence" min="15" max="80" value="30" required>
+                        <label for="minConfidenceInput" data-en="Minimum OCR Confidence (%)" data-ur="کم از کم اسکین درستگی (%)">Minimum OCR Confidence (%)</label>
+                        <input type="number" id="minConfidenceInput" min="15" max="80" value="30">
                     </div>
 
-                    <div class="form-group" style="flex-direction:row; align-items:center; gap:10px;">
-                        <input type="checkbox" id="settingRequireVoucher" style="width:20px; height:20px;">
-                        <label for="settingRequireVoucher" style="margin:0; cursor:pointer;"
-                               data-en="Require Verified Fee Voucher before marking Bus Attendance"
-                               data-ur="بس حاضری کے لیے تصدیق شدہ فیس واؤچر لازمی قرار دیں">
-                            Require Verified Fee Voucher before marking Bus Attendance
+                    <div class="form-group">
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                            <input type="checkbox" id="requirePaidVoucherInput">
+                            <span data-en="Require Verified Fee Voucher for Attendance" data-ur="حاضری کے لیے تصدیق شدہ فیس واؤچر لازمی کریں">
+                                Require Verified Fee Voucher for Attendance
+                            </span>
                         </label>
                     </div>
 
                     <div class="form-buttons">
-                        <button type="submit" class="action-button"
-                                data-en="Save Settings" data-ur="ترتیبات محفوظ کریں">
+                        <button type="submit" class="action-button" data-en="Save Settings" data-ur="ترتیبات محفوظ کریں">
                             Save Settings
                         </button>
                     </div>
                 </form>
-
-                <p id="settingsMessage" role="status" aria-live="polite" style="margin-top:14px; font-weight:bold;"></p>
+                <p id="settingsMessage" style="margin-top:12px; font-weight:bold;"></p>
             </section>
 
         </section>
 
-        <footer>
-            <p>Student Bus Attendance System © 2026</p>
-        </footer>
-
     </main>
+
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="/js/app.js"></script>
 </body>
